@@ -1,0 +1,4 @@
+node_modules/
+time-logs.json
+*.log
+.DS_Store
