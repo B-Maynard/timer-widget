@@ -39,8 +39,8 @@ body {
   color: var(--text-main);
   background: #0f1629;
   margin: 0;
-  width: 320px;
-  height: 480px;
+  width: 310px;
+  height: 470px;
   overflow: hidden;
   user-select: none;
 }
@@ -494,6 +494,63 @@ body {
   0%, 100% { box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1) inset; }
   50% { box-shadow: 0 8px 24px 0px rgba(16, 185, 129, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.15) inset; }
 }
+
+/* Inline confirmation dialog */
+.confirm-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+.confirm-overlay.active { display: flex; }
+
+.confirm-dialog {
+  background: rgba(15, 22, 42, 0.96);
+  border: 1px solid var(--border-glass-bright);
+  border-radius: 14px;
+  padding: 18px 16px 14px;
+  width: 230px;
+  text-align: center;
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+}
+.confirm-message {
+  font-size: 12.5px;
+  color: var(--text-main);
+  margin-bottom: 14px;
+  line-height: 1.45;
+}
+.confirm-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.confirm-btn {
+  padding: 6px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-glass);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: all 0.2s ease;
+}
+.confirm-cancel {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+}
+.confirm-cancel:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+}
+.confirm-ok {
+  background: var(--color-danger);
+  color: #fff;
+  border-color: var(--color-danger);
+}
+.confirm-ok:hover { background: #dc2626; }
 
 /* Scrollbar Customization */
 ::-webkit-scrollbar {

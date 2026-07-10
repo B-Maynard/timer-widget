@@ -16,6 +16,28 @@ let startTime = null;
 let timerInterval = null;
 let logs = [];
 
+// --- Inline confirmation dialog ---
+function showConfirm(message) {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('confirm-overlay');
+    const msg = document.getElementById('confirm-message');
+    const btnOk = document.getElementById('confirm-ok');
+    const btnCancel = document.getElementById('confirm-cancel');
+    msg.textContent = message;
+    overlay.classList.add('active');
+    function done(result) {
+      overlay.classList.remove('active');
+      btnOk.removeEventListener('click', onOk);
+      btnCancel.removeEventListener('click', onCancel);
+      resolve(result);
+    }
+    function onOk() { done(true); }
+    function onCancel() { done(false); }
+    btnOk.addEventListener('click', onOk);
+    btnCancel.addEventListener('click', onCancel);
+  });
+}
+
 // --- chrome.storage.local helpers ---
 function storageGet(keys) {
   return new Promise(resolve => chrome.storage.local.get(keys, resolve));
@@ -160,7 +182,7 @@ function renderLogs() {
   document.querySelectorAll('.btn-delete-log').forEach(btn => {
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
-      if (confirm('Delete this log entry?')) {
+      if (await showConfirm('Delete this log entry?')) {
         logs = logs.filter(l => l.id !== btn.getAttribute('data-id'));
         await storageSet({ logs });
         renderLogs();
@@ -170,7 +192,7 @@ function renderLogs() {
 }
 
 async function clearAllLogs() {
-  if (confirm('Delete ALL tracking logs? This cannot be undone.')) {
+  if (await showConfirm('Delete ALL tracking logs? This cannot be undone.')) {
     logs = [];
     await storageSet({ logs });
     renderLogs();
