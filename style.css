@@ -37,14 +37,12 @@
 body {
   font-family: var(--font-sans);
   color: var(--text-main);
-  background: transparent;
-  width: 100vw;
-  height: 100vh;
+  background: #0f1629;
+  margin: 0;
+  width: 320px;
+  height: 480px;
   overflow: hidden;
   user-select: none;
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
 /* Glassmorphic Widget Container */
@@ -63,15 +61,14 @@ body {
   position: relative;
 }
 
-/* Drag titlebar */
+/* Titlebar */
 .titlebar {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   padding: 12px 14px 10px 14px;
   background: rgba(0, 0, 0, 0.15);
   border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-  -webkit-app-region: drag;
   z-index: 10;
 }
 
@@ -93,35 +90,7 @@ body {
   animation: float-slow 4s ease-in-out infinite;
 }
 
-.window-controls {
-  display: flex;
-  gap: 6px;
-  -webkit-app-region: no-drag;
-}
-
-.control-btn {
-  background: transparent;
-  border: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  color: var(--text-muted);
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: all 0.2s ease;
-}
-
-.control-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-main);
-}
-
-.control-btn.close-btn:hover {
-  background: var(--color-danger);
-  color: white;
-}
+/* Window controls removed — extension popup has no frame */
 
 /* Dashboard Core Screens */
 .dashboard {
@@ -463,7 +432,7 @@ body {
   background: rgba(239, 68, 68, 0.1);
 }
 
-/* Footer / Settings controls */
+/* Footer controls */
 .footerbar {
   display: flex;
   justify-content: space-between;
@@ -481,7 +450,7 @@ body {
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-size: 11.5px;
   font-weight: 500;
   transition: color 0.2s ease;
@@ -489,6 +458,10 @@ body {
 
 .footer-btn:hover {
   color: var(--text-main);
+}
+
+.footer-btn.danger-btn:hover {
+  color: var(--color-danger);
 }
 
 .mode-badge {
@@ -503,229 +476,7 @@ body {
   border: 1px solid rgba(99, 102, 241, 0.2);
 }
 
-/* Glass settings overlay */
-.settings-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(7, 10, 20, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-
-.settings-overlay.show {
-  opacity: 1;
-  pointer-events: all;
-}
-
-.settings-panel {
-  background: rgba(15, 22, 42, 0.95);
-  border-top: 1px solid var(--border-glass-bright);
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
-  padding: 16px;
-  transform: translateY(100%);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.settings-overlay.show .settings-panel {
-  transform: translateY(0);
-}
-
-.settings-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.settings-header h3 {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-}
-
-.icon-close-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  border-radius: 4px;
-  padding: 3px;
-  display: flex;
-  align-items: center;
-}
-
-.icon-close-btn:hover {
-  color: var(--text-main);
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.settings-body {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.setting-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.setting-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.setting-info label {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--text-main);
-}
-
-.setting-info span {
-  font-size: 10px;
-  color: var(--text-dim);
-}
-
-/* Glass input/select controls */
-.glass-select {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border-glass);
-  border-radius: 8px;
-  color: var(--text-main);
-  padding: 6px 8px;
-  font-size: 12px;
-  outline: none;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.glass-select:focus {
-  border-color: var(--color-primary);
-}
-
-.glass-select option {
-  background: #0f172a;
-  color: var(--text-main);
-}
-
-/* Toggle Switch slider */
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 36px;
-  height: 20px;
-}
-
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(255, 255, 255, 0.1);
-  transition: .3s;
-  border-radius: 20px;
-  border: 1px solid var(--border-glass);
-}
-
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 12px;
-  width: 12px;
-  left: 3px;
-  bottom: 3px;
-  background-color: white;
-  transition: .3s;
-  border-radius: 50%;
-}
-
-input:checked + .slider {
-  background-color: var(--color-primary);
-  border-color: rgba(99, 102, 241, 0.3);
-}
-
-input:focus + .slider {
-  box-shadow: 0 0 1px var(--color-primary);
-}
-
-input:checked + .slider:before {
-  transform: translateX(16px);
-}
-
-.settings-divider {
-  border: 0;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.06);
-  margin: 6px 0;
-}
-
-.actions-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.settings-action-btn {
-  border: none;
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-align: center;
-}
-
-.settings-action-btn.secondary {
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-main);
-  border: 1px solid var(--border-glass);
-}
-
-.settings-action-btn.secondary:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.settings-action-btn.danger {
-  background: rgba(239, 68, 68, 0.1);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.2);
-}
-
-.settings-action-btn.danger:hover {
-  background: var(--color-danger);
-  color: white;
-}
-
-.settings-footer {
-  text-align: center;
-  font-size: 9px;
-  color: var(--text-dim);
-  margin-top: 14px;
-}
+/* Settings overlay removed — extension has no settings panel */
 
 /* Animations */
 @keyframes float-slow {
