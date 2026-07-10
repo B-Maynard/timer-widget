@@ -46,10 +46,55 @@ function storageSet(data) {
   return new Promise(resolve => chrome.storage.local.set(data, resolve));
 }
 
+// --- chrome.storage.sync helpers (individual items, filtered by 'log_' prefix) ---
+function syncSaveLog(log) {
+  return new Promise(resolve => {
+    try { chrome.storage.sync.set({ [log.id]: log }, resolve); } catch { resolve(); }
+  });
+}
+function syncDeleteLog(id) {
+  return new Promise(resolve => {
+    try { chrome.storage.sync.remove(id, resolve); } catch { resolve(); }
+  });
+}
+function syncGetAllLogs() {
+  return new Promise(resolve => {
+    try {
+      chrome.storage.sync.get(null, data => {
+        resolve(
+          Object.keys(data).filter(k => k.startsWith('log_')).map(k => data[k])
+            .sort((a, b) => b.id.localeCompare(a.id))
+        );
+      });
+    } catch { resolve([]); }
+  });
+}
+function syncClearAll() {
+  return new Promise(resolve => {
+    try {
+      chrome.storage.sync.get(null, data => {
+        const keys = Object.keys(data).filter(k => k.startsWith('log_'));
+        keys.length ? chrome.storage.sync.remove(keys, resolve) : resolve();
+      });
+    } catch { resolve(); }
+  });
+}
+
 // Initial load
 document.addEventListener('DOMContentLoaded', async () => {
   const data = await storageGet({ logs: [], activeSessionStart: null });
   logs = data.logs || [];
+
+  // Merge local cache with sync (sync is source of truth, keep pending local-only logs)
+  const syncLogs = await syncGetAllLogs();
+  const syncIds = new Set(syncLogs.map(l => l.id));
+  const pending = logs.filter(l => !syncIds.has(l.id));
+  logs = [...syncLogs, ...pending].sort((a, b) => b.id.localeCompare(a.id));
+  await storageSet({ logs });
+
+  // Push any local-only logs to sync (migration on first run + retry failed writes)
+  for (const log of pending) await syncSaveLog(log);
+
   renderLogs();
 
   // Recover active session
@@ -70,6 +115,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   toggleHistory.addEventListener('click', () => historySection.classList.toggle('collapsed'));
   btnExportLogs.addEventListener('click', exportLogsToCSV);
   btnClearLogs.addEventListener('click', clearAllLogs);
+
+  // Live sync: reflect remote changes in the popup when open
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'sync') return;
+    if (!Object.keys(changes).some(k => k.startsWith('log_'))) return;
+    syncGetAllLogs().then(syncLogs => {
+      const syncIds = new Set(syncLogs.map(l => l.id));
+      const pending = logs.filter(l => !syncIds.has(l.id));
+      logs = [...syncLogs, ...pending].sort((a, b) => b.id.localeCompare(a.id));
+      storageSet({ logs }).then(() => renderLogs());
+    });
+  });
 });
 
 // Start / Stop
@@ -102,14 +159,16 @@ async function handleActionButton() {
 
     const durationMs = endTime - startTime;
     if (durationMs >= 1000) {
-      logs.unshift({
+      const entry = {
         id: 'log_' + Date.now(),
         date: formatDateKey(new Date(startTime)),
         startTime: formatTimeStr(new Date(startTime)),
         endTime: formatTimeStr(new Date(endTime)),
         durationMs
-      });
+      };
+      logs.unshift(entry);
       await storageSet({ logs });
+      await syncSaveLog(entry);
       renderLogs();
     }
   }
@@ -183,8 +242,10 @@ function renderLogs() {
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       if (await showConfirm('Delete this log entry?')) {
-        logs = logs.filter(l => l.id !== btn.getAttribute('data-id'));
+        const id = btn.getAttribute('data-id');
+        logs = logs.filter(l => l.id !== id);
         await storageSet({ logs });
+        await syncDeleteLog(id);
         renderLogs();
       }
     });
@@ -195,6 +256,7 @@ async function clearAllLogs() {
   if (await showConfirm('Delete ALL tracking logs? This cannot be undone.')) {
     logs = [];
     await storageSet({ logs });
+    await syncClearAll();
     renderLogs();
   }
 }
